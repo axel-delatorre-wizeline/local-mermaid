@@ -1,9 +1,9 @@
 import { useEditorStore } from '../store/useEditorStore';
 
-// Always-visible 24px status bar: type | lines | zoom controls.
+// Always-visible 24px status bar: type | lines | zoom controls (active tab).
 export default function StatusBar() {
-  const content = useEditorStore((s) => s.content);
-  const diagramType = useEditorStore((s) => s.diagramType);
+  const content = useEditorStore((s) => s.getActiveTab().content);
+  const diagramType = useEditorStore((s) => s.getActiveTab().diagramType);
   const zoom = useEditorStore((s) => s.zoom);
   const zoomIn = useEditorStore((s) => s.zoomIn);
   const zoomOut = useEditorStore((s) => s.zoomOut);

@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useEditorStore } from '../store/useEditorStore';
 import { renderDiagram } from '../utils/mermaidRenderer';
 
-// Live, debounced Mermaid preview (FR-04, US-02). Renders within ~300ms of last keystroke.
+// Live, debounced Mermaid preview of the active tab (FR-04, US-02).
 export const PREVIEW_CONTAINER_ID = 'mermaid-preview-container';
 const DEBOUNCE_MS = 300;
 
 export default function Preview() {
-  const content = useEditorStore((s) => s.content);
-  const previewTheme = useEditorStore((s) => s.previewTheme);
+  const activeTabId = useEditorStore((s) => s.activeTabId);
+  const content = useEditorStore((s) => s.getActiveTab().content);
+  const previewTheme = useEditorStore((s) => s.settings.previewTheme);
   const zoom = useEditorStore((s) => s.zoom);
-  const setError = useEditorStore((s) => s.setError);
-  const containerRef = useRef(null);
+  const setActiveError = useEditorStore((s) => s.setActiveError);
   const [svg, setSvg] = useState('');
   const timerRef = useRef(null);
 
@@ -20,20 +20,19 @@ export default function Preview() {
     timerRef.current = setTimeout(async () => {
       const { svg: out, error } = await renderDiagram(content, previewTheme);
       if (error) {
-        setError(error); // banner shows; keep last good SVG visible
+        setActiveError(error); // banner shows; keep last good SVG visible
       } else {
-        setError(null);
+        setActiveError(null);
         setSvg(out || '');
       }
     }, DEBOUNCE_MS);
     return () => clearTimeout(timerRef.current);
-  }, [content, previewTheme, setError]);
+  }, [content, previewTheme, activeTabId, setActiveError]);
 
   return (
     <div className="h-full w-full overflow-auto bg-[var(--preview-bg)]">
       <div
         id={PREVIEW_CONTAINER_ID}
-        ref={containerRef}
         className="min-h-full flex items-center justify-center p-6"
         style={{ transform: `scale(${zoom})`, transformOrigin: 'center top' }}
         dangerouslySetInnerHTML={{ __html: svg }}

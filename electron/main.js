@@ -107,6 +107,8 @@ function buildMenu() {
           submenu: [
             { role: 'about' },
             { type: 'separator' },
+            { label: 'Preferences…', accelerator: 'CmdOrCtrl+,', click: () => sendMenuAction('app:preferences') },
+            { type: 'separator' },
             { role: 'services' },
             { type: 'separator' },
             { role: 'hide' },
@@ -126,6 +128,7 @@ function buildMenu() {
         { type: 'separator' },
         { label: 'Save', accelerator: 'CmdOrCtrl+S', click: () => sendMenuAction('file:save') },
         { label: 'Save As…', accelerator: 'CmdOrCtrl+Shift+S', click: () => sendMenuAction('file:saveAs') },
+        { label: 'Close Tab', accelerator: 'CmdOrCtrl+W', click: () => sendMenuAction('tab:close') },
         { type: 'separator' },
         {
           label: 'Export',
@@ -136,6 +139,11 @@ function buildMenu() {
             { label: 'PNG (3x)…', click: () => sendMenuAction('export:png', { scale: 3 }) },
           ],
         },
+        { label: 'Copy Diagram as SVG', accelerator: 'CmdOrCtrl+Shift+C', click: () => sendMenuAction('file:copySVG') },
+        ...(isMac ? [] : [
+          { type: 'separator' },
+          { label: 'Preferences…', accelerator: 'CmdOrCtrl+,', click: () => sendMenuAction('app:preferences') },
+        ]),
         { type: 'separator' },
         isMac ? { role: 'close' } : { role: 'quit' },
       ],
@@ -150,12 +158,16 @@ function buildMenu() {
         { role: 'copy' },
         { role: 'paste' },
         { role: 'selectAll' },
+        { type: 'separator' },
+        { label: 'Find / Replace', accelerator: 'CmdOrCtrl+F', click: () => sendMenuAction('edit:find') },
       ],
     },
     {
       label: 'View',
       submenu: [
-        { label: 'Toggle Theme', accelerator: 'CmdOrCtrl+T', click: () => sendMenuAction('view:toggle-theme') },
+        { label: 'Command Palette…', accelerator: 'CmdOrCtrl+P', click: () => sendMenuAction('app:commandPalette') },
+        { type: 'separator' },
+        { label: 'Toggle Theme', accelerator: 'CmdOrCtrl+Shift+L', click: () => sendMenuAction('view:toggle-theme') },
         { type: 'separator' },
         { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', click: () => sendMenuAction('view:zoom-in') },
         { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', click: () => sendMenuAction('view:zoom-out') },

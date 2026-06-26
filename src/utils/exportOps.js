@@ -32,6 +32,18 @@ export async function exportSVG(container, filePath) {
   return res;
 }
 
+// FR-16 — copy the rendered SVG markup to the system clipboard.
+export async function copySVGToClipboard(container) {
+  const svgEl = getSvgElement(container);
+  if (!svgEl) return { error: 'Nothing to copy — the diagram has not rendered.' };
+  try {
+    await navigator.clipboard.writeText(serializeSvg(svgEl));
+    return { ok: true };
+  } catch (err) {
+    return { error: `Clipboard write failed: ${err.message}` };
+  }
+}
+
 export async function exportPNG(container, filePath, scale = 1, { transparent = false } = {}) {
   const svgEl = getSvgElement(container);
   if (!svgEl) return { error: 'Nothing to export — the diagram has not rendered.' };

@@ -2,29 +2,29 @@ import { useEffect, useRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
 import { markdown } from '@codemirror/lang-markdown';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { useEditorStore } from '../store/useEditorStore';
 
-// CodeMirror 6 editor. Mermaid has no official lezer grammar yet, so we use the
-// markdown language for reasonable token highlighting (FR-05, MVP).
+// CodeMirror 6 editor bound to the active tab. Remounts on tab/theme/font
+// change via a `key` in the parent, so each mount is a clean editor instance.
 export default function Editor() {
   const hostRef = useRef(null);
   const viewRef = useRef(null);
-  const theme = useEditorStore((s) => s.theme);
+  const theme = useEditorStore((s) => s.settings.theme);
+  const fontFamily = useEditorStore((s) => s.settings.editorFontFamily);
+  const fontSize = useEditorStore((s) => s.settings.editorFontSize);
   const setContent = useEditorStore((s) => s.setContent);
 
-  // Recreate the view when theme changes (light/dark) so styling matches.
   useEffect(() => {
     if (!hostRef.current) return;
-
-    const initialDoc = useEditorStore.getState().content;
+    const initialDoc = useEditorStore.getState().getActiveTab().content;
 
     const updateListener = EditorView.updateListener.of((update) => {
       if (update.docChanged) {
         const text = update.state.doc.toString();
-        // Avoid clobbering store updates from file loads.
-        if (text !== useEditorStore.getState().content) {
+        if (text !== useEditorStore.getState().getActiveTab().content) {
           setContent(text);
         }
       }
@@ -34,40 +34,35 @@ export default function Editor() {
       lineNumbers(),
       highlightActiveLine(),
       history(),
-      keymap.of([...defaultKeymap, ...historyKeymap]),
+      search({ top: true }),
+      keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
       markdown(),
       EditorView.lineWrapping,
       updateListener,
       EditorView.theme({
-        '&': { height: '100%', fontSize: '14px' },
-        '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
+        '&': { height: '100%', fontSize: `${fontSize}px` },
+        '.cm-scroller': { fontFamily },
         '.cm-content': { caretColor: 'var(--accent)' },
       }),
     ];
     if (theme === 'dark') extensions.push(oneDark);
 
-    const state = EditorState.create({ doc: initialDoc, extensions });
-    const view = new EditorView({ state, parent: hostRef.current });
+    const view = new EditorView({
+      state: EditorState.create({ doc: initialDoc, extensions }),
+      parent: hostRef.current,
+    });
     viewRef.current = view;
 
+    // Allow external code (menu / command palette) to open Find.
+    const openFind = () => openSearchPanel(view);
+    window.__openFind = openFind;
+
     return () => {
+      if (window.__openFind === openFind) delete window.__openFind;
       view.destroy();
       viewRef.current = null;
     };
-  }, [theme, setContent]);
-
-  // Sync external content changes (file open / new) into the view.
-  const content = useEditorStore((s) => s.content);
-  useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const current = view.state.doc.toString();
-    if (content !== current) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: content },
-      });
-    }
-  }, [content]);
+  }, [theme, fontFamily, fontSize, setContent]);
 
   return <div ref={hostRef} className="h-full w-full overflow-hidden" />;
 }
