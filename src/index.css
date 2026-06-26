@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light theme (WCAG AA contrast) */
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --panel-bg: #f6f8fa;
+  --border: #d0d7de;
+  --accent: #0969da;
+  --preview-bg: #ffffff;
+  --statusbar-bg: #f6f8fa;
+  --statusbar-fg: #57606a;
+  --error-bg: #fff8c5;
+  --error-fg: #6b5900;
+  --error-border: #d4a72c;
+}
+
+.dark {
+  --bg: #1e1e1e;
+  --fg: #e6edf3;
+  --panel-bg: #252526;
+  --border: #3c3c3c;
+  --accent: #4493f8;
+  --preview-bg: #f5f5f5; /* keep diagrams readable on dark UI */
+  --statusbar-bg: #007acc;
+  --statusbar-fg: #ffffff;
+  --error-bg: #3d2c00;
+  --error-fg: #f0c674;
+  --error-border: #7a5c00;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
